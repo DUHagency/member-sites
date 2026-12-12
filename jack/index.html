@@ -5,26 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jack — Filmmaker</title>
 <style>
-/* EDIT HERE: colors, name, email. Warm palette, no blue (B=0). */
+/* MOBILE FIRST: base rules are the phone; @media (min-width) adds tablet and desktop.
+   EDIT HERE: colors. Warm palette, no blue (B=0). */
 :root{--bg:#141000;--panel:#221a00;--ink:#f5ecd0;--dim:#b8a880;--accent:#e0a000;--line:#3a2e00}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,serif}
-a{color:var(--accent)}header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
-nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
-nav b{letter-spacing:.2em}nav div a{margin-left:18px;text-decoration:none;color:var(--ink)}
-section{max-width:1100px;margin:auto;padding:70px 20px}h2{font-size:2rem;margin:0 0 20px}
-.hero{min-height:80vh;display:flex;flex-direction:column;justify-content:center}
-.hero h1{font-size:clamp(2.6rem,8vw,6rem);margin:0;line-height:1}.hero p{color:var(--dim);max-width:560px}
-.btn{display:inline-block;background:var(--accent);color:#140f00;padding:12px 22px;border:0;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none;margin-right:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,serif}
+a{color:var(--accent)}img,iframe{max-width:100%}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav{display:flex;align-items:center;gap:12px;padding:10px 16px}
+nav b{letter-spacing:.2em;flex:none}
+nav div{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav div::-webkit-scrollbar{display:none}
+nav div a{flex:none;padding:10px 10px;min-height:44px;text-decoration:none;color:var(--ink);font-size:15px}
+section{padding:48px 16px;scroll-margin-top:64px}h2{font-size:1.6rem;margin:0 0 16px}
+.hero{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(2.6rem,13vw,6rem);margin:0;line-height:1}.hero p{color:var(--dim)}
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:#140f00;padding:14px 22px;min-height:48px;border:0;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
 .card{background:var(--panel);border:1px solid var(--line)}.card .vid{aspect-ratio:16/9;background:#000}
 .card iframe{width:100%;height:100%;border:0}.card div.t{padding:12px 14px}.card small{color:var(--dim)}
-.filters button{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;margin:0 6px 16px 0;cursor:pointer;font:inherit}
+.filters{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
+.filters button{flex:none;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;font:inherit}
 .filters button.on{background:var(--accent);color:#140f00}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:30px}@media(max-width:760px){.cols{grid-template-columns:1fr}nav div{display:none}}
-label{display:block;margin:12px 0 4px;color:var(--dim)}input,select,textarea{width:100%;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:inherit}
-.total{font-size:2.4rem;color:var(--accent)}.panel{background:var(--panel);border:1px solid var(--line);padding:22px}
-.lines div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0;color:var(--dim)}
-footer{text-align:center;color:var(--dim);padding:40px;border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr;gap:24px}
+label{display:block;margin:14px 0 6px;color:var(--dim)}
+input,select,textarea{width:100%;padding:12px;min-height:48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:16px}
+#extras label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}#extras input{width:22px;min-height:22px;flex:none}
+.total{font-size:2rem;color:var(--accent)}.panel{background:var(--panel);border:1px solid var(--line);padding:18px}
+.lines div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0;color:var(--dim)}
+footer{text-align:center;color:var(--dim);padding:32px 16px;border-top:1px solid var(--line)}
+/* Tablet and up */
+@media (min-width:700px){
+  section{padding:64px 24px}nav{padding:12px 24px;justify-content:space-between}
+  .btn{display:inline-block;width:auto;margin-right:10px}
+  .grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr 1fr;gap:30px}
+  .hero p{max-width:560px}h2{font-size:2rem}
+}
+/* Desktop */
+@media (min-width:1100px){
+  nav,section{max-width:1100px;margin:auto}section{padding:80px 20px}
+  .grid{grid-template-columns:repeat(3,1fr)}.total{font-size:2.4rem}
+}
 </style>
 </head>
 <body>
@@ -114,7 +135,7 @@ $("filters").innerHTML=cats.map(c=>`<button type="button">${c}</button>`).join("
 [...$("filters").children].forEach(b=>b.onclick=()=>show(b.textContent)); show("All");
 
 $("type").innerHTML=Object.keys(TYPES).map(t=>`<option>${t}</option>`).join("");
-$("extras").innerHTML=Object.keys(EXTRAS).map(e=>`<label style="color:var(--ink)"><input type="checkbox" value="${e}" style="width:auto"> ${e} (+${fmt(EXTRAS[e])})</label>`).join("");
+$("extras").innerHTML=Object.keys(EXTRAS).map(e=>`<label style="color:var(--ink)"><input type="checkbox" value="${e}" > ${e} (+${fmt(EXTRAS[e])})</label>`).join("");
 let summary="";
 function calc(){const t=TYPES[$("type").value],d=+$("days").value||0,m=+$("mins").value||0,mi=+$("miles").value||0;
   const L=[["Base ("+$("type").value+")",t.base],[d+" shoot day(s)",t.day*d],[m+" finished min",t.min*m]];
