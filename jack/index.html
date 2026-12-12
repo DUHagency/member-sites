@@ -28,7 +28,7 @@ footer{text-align:center;color:var(--dim);padding:40px;border-top:1px solid var(
 </style>
 </head>
 <body>
-<header><nav><b>JACK</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#estimate">Estimate</a><a href="#book">Book</a></div></nav></header>
+<header><nav><b>JACK</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#classes">Classes</a><a href="#estimate">Estimate</a><a href="#book">Book</a></div></nav></header>
 
 <section class="hero">
   <h1>Jack<br>Films</h1>
@@ -44,6 +44,11 @@ footer{text-align:center;color:var(--dim);padding:40px;border-top:1px solid var(
 <section id="about" class="cols">
   <div><h2>About Jack</h2><p>Replace this with Jack's story: where he's from, what he shoots, his gear, and who he has worked with.</p></div>
   <div class="panel"><h3>Services</h3><p>Wedding films · Brand & commercial · Music videos · Documentary · Event coverage · Editing only</p></div>
+</section>
+
+<section id="classes"><h2>Attend a class</h2>
+  <p style="color:var(--dim)">Small hands-on filmmaking classes. Pick one and your seat request goes to Jack.</p>
+  <div class="grid" id="classgrid"></div>
 </section>
 
 <section id="estimate"><h2>Instant estimate</h2>
@@ -92,6 +97,11 @@ const TYPES = { // base price, day rate, price per finished minute
   "Music video":{base:800,day:900,min:250}, "Documentary":{base:2000,day:800,min:120},
   "Event coverage":{base:500,day:700,min:80}, "Editing only":{base:300,day:0,min:120}};
 const EXTRAS = {"Drone footage":400,"Second shooter":600,"Color grade":350,"Licensed music":150,"Rush delivery (1 week)":500,"Raw footage":200};
+const CLASSES = [ // title, date, time, price, seats, what you learn
+  {title:"Filmmaking Basics", date:"2027-01-16", time:"10am–2pm", price:75, seats:8, about:"Camera settings, framing, and shooting your first scene."},
+  {title:"Lighting on a Budget", date:"2027-02-06", time:"10am–1pm", price:60, seats:8, about:"Three-point lighting with cheap and household lights."},
+  {title:"Editing Workshop", date:"2027-03-06", time:"1pm–5pm", price:80, seats:6, about:"Cut a short piece from raw footage. Bring a laptop."},
+];
 const PER_MILE = 0.7, RANGE = 0.15; // travel per mile round trip, +/- range
 // =====================
 
@@ -115,6 +125,8 @@ function calc(){const t=TYPES[$("type").value],d=+$("days").value||0,m=+$("mins"
   $("lines").innerHTML=L.map(l=>`<div><span>${l[0]}</span><span>${fmt(l[1])}</span></div>`).join("");
   summary="Estimate: "+$("total").textContent+"\n"+L.map(l=>"- "+l[0]+": "+fmt(l[1])).join("\n");}
 document.querySelectorAll("#estimate input,#estimate select").forEach(e=>e.oninput=calc); calc();
+$("classgrid").innerHTML=CLASSES.map((c,i)=>`<div class="card"><div class="t"><b>${c.title}</b><br><small>${new Date(c.date+"T12:00").toDateString()} · ${c.time} · ${fmt(c.price)} · ${c.seats} seats</small><p>${c.about}</p><button class="btn" type="button" onclick="takeClass(${i})">Save my seat</button></div></div>`).join("");
+function takeClass(i){const c=CLASSES[i];$("details").value="Class sign-up: "+c.title+" on "+c.date+" ("+c.time+", "+fmt(c.price)+")\n\n"+$("details").value;document.querySelector('#form [name=date]').value=c.date;location.hash="book";}
 function sendEstimate(){$("details").value=summary+"\n\n"+$("details").value; location.hash="book";}
 function book(e){e.preventDefault();const f=new FormData($("form"));
   const body=[...f].map(([k,v])=>k+": "+v).join("\n");
