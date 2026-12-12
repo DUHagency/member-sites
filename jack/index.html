@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jack — Filmmaker</title>
+<style>
+/* EDIT HERE: colors, name, email. Warm palette, no blue (B=0). */
+:root{--bg:#141000;--panel:#221a00;--ink:#f5ecd0;--dim:#b8a880;--accent:#e0a000;--line:#3a2e00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,serif}
+a{color:var(--accent)}header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+nav b{letter-spacing:.2em}nav div a{margin-left:18px;text-decoration:none;color:var(--ink)}
+section{max-width:1100px;margin:auto;padding:70px 20px}h2{font-size:2rem;margin:0 0 20px}
+.hero{min-height:80vh;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(2.6rem,8vw,6rem);margin:0;line-height:1}.hero p{color:var(--dim);max-width:560px}
+.btn{display:inline-block;background:var(--accent);color:#140f00;padding:12px 22px;border:0;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none;margin-right:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line)}.card .vid{aspect-ratio:16/9;background:#000}
+.card iframe{width:100%;height:100%;border:0}.card div.t{padding:12px 14px}.card small{color:var(--dim)}
+.filters button{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;margin:0 6px 16px 0;cursor:pointer;font:inherit}
+.filters button.on{background:var(--accent);color:#140f00}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:30px}@media(max-width:760px){.cols{grid-template-columns:1fr}nav div{display:none}}
+label{display:block;margin:12px 0 4px;color:var(--dim)}input,select,textarea{width:100%;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:inherit}
+.total{font-size:2.4rem;color:var(--accent)}.panel{background:var(--panel);border:1px solid var(--line);padding:22px}
+.lines div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0;color:var(--dim)}
+footer{text-align:center;color:var(--dim);padding:40px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><nav><b>JACK</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#estimate">Estimate</a><a href="#book">Book</a></div></nav></header>
+
+<section class="hero">
+  <h1>Jack<br>Films</h1>
+  <p>Weddings, brand films, music videos and documentaries. Story first, then the shot.</p>
+  <p><a class="btn" href="#estimate">Get an estimate</a><a class="btn" href="#book">Book a date</a></p>
+</section>
+
+<section id="work"><h2>Selected work</h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="about" class="cols">
+  <div><h2>About Jack</h2><p>Replace this with Jack's story: where he's from, what he shoots, his gear, and who he has worked with.</p></div>
+  <div class="panel"><h3>Services</h3><p>Wedding films · Brand & commercial · Music videos · Documentary · Event coverage · Editing only</p></div>
+</section>
+
+<section id="estimate"><h2>Instant estimate</h2>
+<div class="cols">
+  <div>
+    <label>Project type</label><select id="type"></select>
+    <label>Shoot days</label><input id="days" type="number" min="0" value="1">
+    <label>Finished video length (minutes)</label><input id="mins" type="number" min="1" value="3">
+    <label>Extras</label>
+    <div id="extras"></div>
+    <label>Travel distance (miles, one way)</label><input id="miles" type="number" min="0" value="0">
+  </div>
+  <div class="panel">
+    <div>Estimated range</div><div class="total" id="total"></div>
+    <div class="lines" id="lines"></div>
+    <p><small>A starting estimate, not a quote. Jack confirms the final price after a call.</small></p>
+    <button class="btn" onclick="sendEstimate()">Book with this estimate</button>
+  </div>
+</div></section>
+
+<section id="book"><h2>Book Jack</h2>
+<form id="form" class="cols" onsubmit="return book(event)">
+  <div><label>Name</label><input name="name" required>
+    <label>Email</label><input name="email" type="email" required>
+    <label>Phone</label><input name="phone">
+    <label>Preferred date</label><input name="date" type="date" required>
+    <label>Location</label><input name="location"></div>
+  <div><label>Project details</label><textarea name="details" rows="9" id="details"></textarea>
+    <p><button class="btn">Send booking request</button></p>
+    <p id="msg" style="color:var(--accent)"></p></div>
+</form></section>
+
+<footer>© <span id="yr"></span> Jack Films · <a href="mailto:jack@example.com">jack@example.com</a></footer>
+
+<script>
+// ===== EDIT HERE =====
+const EMAIL = "jack@example.com";
+const WORK = [ // embed links from YouTube or Vimeo
+  {title:"Sample Wedding Film", cat:"Wedding", year:2026, url:"https://www.youtube.com/embed/aqz-KE-bpKQ"},
+  {title:"Brand Spot", cat:"Commercial", year:2026, url:"https://player.vimeo.com/video/76979871"},
+  {title:"Music Video", cat:"Music", year:2025, url:"https://www.youtube.com/embed/aqz-KE-bpKQ"},
+  {title:"Short Documentary", cat:"Documentary", year:2025, url:"https://player.vimeo.com/video/76979871"},
+];
+const TYPES = { // base price, day rate, price per finished minute
+  "Wedding":{base:1500,day:900,min:150}, "Commercial / brand":{base:1200,day:1100,min:300},
+  "Music video":{base:800,day:900,min:250}, "Documentary":{base:2000,day:800,min:120},
+  "Event coverage":{base:500,day:700,min:80}, "Editing only":{base:300,day:0,min:120}};
+const EXTRAS = {"Drone footage":400,"Second shooter":600,"Color grade":350,"Licensed music":150,"Rush delivery (1 week)":500,"Raw footage":200};
+const PER_MILE = 0.7, RANGE = 0.15; // travel per mile round trip, +/- range
+// =====================
+
+const $=id=>document.getElementById(id), fmt=n=>"$"+Math.round(n).toLocaleString();
+$("yr").textContent=new Date().getFullYear();
+const cats=["All",...new Set(WORK.map(w=>w.cat))];
+function show(c){$("grid").innerHTML=WORK.filter(w=>c=="All"||w.cat==c).map(w=>`<div class="card"><div class="vid"><iframe src="${w.url}" loading="lazy" allowfullscreen></iframe></div><div class="t">${w.title}<br><small>${w.cat} · ${w.year}</small></div></div>`).join("");
+  [...$("filters").children].forEach(b=>b.classList.toggle("on",b.textContent==c));}
+$("filters").innerHTML=cats.map(c=>`<button type="button">${c}</button>`).join("");
+[...$("filters").children].forEach(b=>b.onclick=()=>show(b.textContent)); show("All");
+
+$("type").innerHTML=Object.keys(TYPES).map(t=>`<option>${t}</option>`).join("");
+$("extras").innerHTML=Object.keys(EXTRAS).map(e=>`<label style="color:var(--ink)"><input type="checkbox" value="${e}" style="width:auto"> ${e} (+${fmt(EXTRAS[e])})</label>`).join("");
+let summary="";
+function calc(){const t=TYPES[$("type").value],d=+$("days").value||0,m=+$("mins").value||0,mi=+$("miles").value||0;
+  const L=[["Base ("+$("type").value+")",t.base],[d+" shoot day(s)",t.day*d],[m+" finished min",t.min*m]];
+  document.querySelectorAll("#extras input:checked").forEach(x=>L.push([x.value,EXTRAS[x.value]]));
+  if(mi) L.push(["Travel "+mi+" mi",mi*2*PER_MILE]);
+  const s=L.reduce((a,l)=>a+l[1],0);
+  $("total").textContent=fmt(s*(1-RANGE))+" – "+fmt(s*(1+RANGE));
+  $("lines").innerHTML=L.map(l=>`<div><span>${l[0]}</span><span>${fmt(l[1])}</span></div>`).join("");
+  summary="Estimate: "+$("total").textContent+"\n"+L.map(l=>"- "+l[0]+": "+fmt(l[1])).join("\n");}
+document.querySelectorAll("#estimate input,#estimate select").forEach(e=>e.oninput=calc); calc();
+function sendEstimate(){$("details").value=summary+"\n\n"+$("details").value; location.hash="book";}
+function book(e){e.preventDefault();const f=new FormData($("form"));
+  const body=[...f].map(([k,v])=>k+": "+v).join("\n");
+  location.href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Booking request: "+f.get("name")+" "+f.get("date"))+"&body="+encodeURIComponent(body);
+  $("msg").textContent="Your email app is opening with the request. Send it and Jack will reply within 48 hours.";return false;}
+</script>
+</body>
+</html>
